@@ -475,7 +475,7 @@ export function StorefrontView({
 
       {/* Main Content */}
       <main className="flex-1">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 space-y-8">
+        <div className="max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-12 space-y-8">
           {/* Mobile Search Bar */}
           <div className="lg:hidden">
             <div className="relative w-full">
@@ -627,7 +627,7 @@ export function StorefrontView({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
                 {filteredProducts.map((product) => {
                   const discount = calcDiscountPercent(
                     product.price,
@@ -644,14 +644,14 @@ export function StorefrontView({
                   return (
                     <article
                       key={product.id}
-                      className="group rounded-2xl bg-white border border-[#e2e8f0] p-3.5 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-6px_rgba(15,23,42,0.08)]"
+                      className="group min-w-0 rounded-xl sm:rounded-2xl bg-white border border-[#e2e8f0] p-2.5 sm:p-3.5 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-6px_rgba(15,23,42,0.08)]"
                     >
                       <div>
                         {/* Clickable Image Box */}
                         <button
                           type="button"
                           onClick={() => onSelectProduct(product)}
-                          className="relative block w-full aspect-square rounded-xl bg-[#f2f4f6] overflow-hidden mb-3.5 cursor-pointer text-left"
+                          className="relative block w-full aspect-square rounded-lg sm:rounded-xl bg-[#f2f4f6] overflow-hidden mb-2.5 sm:mb-3.5 cursor-pointer text-left"
                         >
                           <img
                             src={product.image}
@@ -661,17 +661,17 @@ export function StorefrontView({
                               isOutOfStock ? 'opacity-60 grayscale-[35%]' : ''
                             }`}
                           />
-                          <span className="absolute top-2.5 left-2.5 rounded-md bg-white/92 backdrop-blur-xs border border-[#e2e8f0] px-2 py-0.5 text-[11px] font-medium text-[#3c4a3d]">
+                          <span className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 max-w-[85%] truncate rounded-md bg-white/92 backdrop-blur-xs border border-[#e2e8f0] px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[11px] font-medium text-[#3c4a3d]">
                             {product.category}
                           </span>
                           {product.status === 'low_stock' && (
-                            <span className="absolute top-2.5 right-2.5 rounded-md bg-[#ffdad6]/95 px-2 py-0.5 text-[10px] font-semibold text-[#93000a]">
+                            <span className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 rounded-md bg-[#ffdad6]/95 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-[#93000a]">
                               {product.lowStockCount || 3} left
                             </span>
                           )}
                           {isOutOfStock && (
                             <div className="absolute inset-0 bg-white/55 flex items-center justify-center">
-                              <span className="rounded-lg bg-[#93000a] text-white text-xs font-bold px-3.5 py-1.5 shadow-sm">
+                              <span className="rounded-lg bg-[#93000a] text-white text-[10px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1 sm:py-1.5 shadow-sm">
                                 Out of Stock
                               </span>
                             </div>
@@ -682,32 +682,32 @@ export function StorefrontView({
                         <button
                           type="button"
                           onClick={() => onSelectProduct(product)}
-                          className="block w-full text-left cursor-pointer space-y-1"
+                          className="block w-full text-left cursor-pointer space-y-0.5 sm:space-y-1"
                         >
-                          <h2 className="font-display text-[17px] font-bold text-[#191c1e] leading-snug line-clamp-2 group-hover:text-[#006d2f] transition-colors">
+                          <h2 className="font-display text-[13px] sm:text-[17px] font-bold text-[#191c1e] leading-snug line-clamp-2 group-hover:text-[#006d2f] transition-colors">
                             {product.title}
                           </h2>
-                          <p className="text-xs text-[#565e74] line-clamp-1">
+                          <p className="text-[11px] sm:text-xs text-[#565e74] line-clamp-1">
                             {product.shortSpec}
                           </p>
                         </button>
                       </div>
 
                       {/* Price, Quantity & WhatsApp CTA */}
-                      <div className="pt-4 mt-3 space-y-3">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <div className="flex items-baseline gap-2">
-                            <span className="font-display text-[22px] font-extrabold text-[#191c1e] tabular-nums">
+                      <div className="pt-2.5 sm:pt-4 mt-2 sm:mt-3 space-y-2 sm:space-y-3">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-0.5">
+                          <div className="flex flex-wrap items-baseline gap-1 sm:gap-2">
+                            <span className="font-display text-[16px] sm:text-[22px] font-extrabold text-[#191c1e] tabular-nums">
                               {formatINR(product.price * cardQty)}
                             </span>
                             {product.mrp > product.price && (
-                              <span className="text-xs text-[#94a3b8] line-through tabular-nums">
+                              <span className="text-[10px] sm:text-xs text-[#94a3b8] line-through tabular-nums">
                                 {formatINR(product.mrp * cardQty)}
                               </span>
                             )}
                           </div>
                           {discount > 0 && (
-                            <span className="text-xs font-bold text-[#006d2f] tabular-nums">
+                            <span className="text-[10px] sm:text-xs font-bold text-[#006d2f] tabular-nums whitespace-nowrap">
                               {discount}% OFF
                             </span>
                           )}
@@ -717,17 +717,17 @@ export function StorefrontView({
                           <button
                             type="button"
                             disabled
-                            className="w-full h-10 rounded-xl text-xs font-semibold text-[#64748b] inline-flex items-center justify-center gap-2 bg-[#f1f5f9] border border-[#e2e8f0] cursor-not-allowed"
+                            className="w-full h-9 sm:h-10 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-[#64748b] inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-[#f1f5f9] border border-[#e2e8f0] cursor-not-allowed"
                           >
-                            <PackageX className="w-4 h-4 text-[#93000a]" />
+                            <PackageX className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#93000a] shrink-0" />
                             <span>Out of Stock</span>
                           </button>
                         ) : (
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-2">
+                          <div className="space-y-1.5 sm:space-y-2">
+                            <div className="flex items-center gap-1.5 sm:gap-2">
                               <div
                                 aria-label={`Quantity for ${product.title}`}
-                                className="inline-flex items-center h-9 rounded-xl bg-[#f2f4f6] border border-[#e2e8f0] px-0.5 shrink-0"
+                                className="inline-flex items-center h-8 sm:h-9 rounded-lg sm:rounded-xl bg-[#f2f4f6] border border-[#e2e8f0] px-0.5 shrink-0"
                               >
                                 <button
                                   type="button"
@@ -736,11 +736,11 @@ export function StorefrontView({
                                     setCardQuantity(product.id, cardQty - 1)
                                   }
                                   aria-label={`Decrease quantity of ${product.title}`}
-                                  className="w-7 h-7 rounded-lg inline-flex items-center justify-center text-[#191c1e] hover:bg-white disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg inline-flex items-center justify-center text-[#191c1e] hover:bg-white disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
                                 >
-                                  <Minus className="w-3 h-3" />
+                                  <Minus className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                                 </button>
-                                <span className="w-6 text-center text-xs font-bold text-[#191c1e] tabular-nums">
+                                <span className="w-4 sm:w-6 text-center text-[11px] sm:text-xs font-bold text-[#191c1e] tabular-nums">
                                   {cardQty}
                                 </span>
                                 <button
@@ -750,9 +750,9 @@ export function StorefrontView({
                                     setCardQuantity(product.id, cardQty + 1)
                                   }
                                   aria-label={`Increase quantity of ${product.title}`}
-                                  className="w-7 h-7 rounded-lg inline-flex items-center justify-center text-[#191c1e] hover:bg-white disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-lg inline-flex items-center justify-center text-[#191c1e] hover:bg-white disabled:opacity-40 transition-colors cursor-pointer disabled:cursor-not-allowed"
                                 >
-                                  <Plus className="w-3 h-3" />
+                                  <Plus className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                                 </button>
                               </div>
 
@@ -772,7 +772,7 @@ export function StorefrontView({
                                     );
                                   }, 1400);
                                 }}
-                                className={`flex-1 h-9 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer px-2.5 whitespace-nowrap ${
+                                className={`flex-1 min-w-0 h-8 sm:h-9 rounded-lg sm:rounded-xl border text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer px-1.5 sm:px-2.5 whitespace-nowrap ${
                                   recentlyAddedId === product.id
                                     ? 'bg-[#006d2f] border-[#006d2f] text-white'
                                     : 'bg-white hover:bg-[#f2f4f6] border-[#cbd5e1] text-[#191c1e]'
@@ -780,13 +780,15 @@ export function StorefrontView({
                               >
                                 {recentlyAddedId === product.id ? (
                                   <>
-                                    <Check className="w-3.5 h-3.5 shrink-0" />
-                                    <span>Added to Cart</span>
+                                    <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                                    <span className="sm:hidden">Added</span>
+                                    <span className="hidden sm:inline">Added to Cart</span>
                                   </>
                                 ) : (
                                   <>
-                                    <ShoppingCart className="w-3.5 h-3.5 shrink-0 text-[#006d2f]" />
-                                    <span>Add to Cart</span>
+                                    <ShoppingCart className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[#006d2f]" />
+                                    <span className="sm:hidden">Add</span>
+                                    <span className="hidden sm:inline">Add to Cart</span>
                                   </>
                                 )}
                               </button>
@@ -803,9 +805,9 @@ export function StorefrontView({
                                   cardQty,
                                 )
                               }
-                              className="w-full h-10 rounded-xl text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-all bg-[#25D366] hover:bg-[#1EBE5D] active:scale-[0.98] cursor-pointer shadow-2xs px-2.5 whitespace-nowrap"
+                              className="w-full h-9 sm:h-10 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold text-white inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-all bg-[#25D366] hover:bg-[#1EBE5D] active:scale-[0.98] cursor-pointer shadow-2xs px-2 sm:px-2.5 whitespace-nowrap"
                             >
-                              <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                              <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                               <span>Order Now</span>
                             </button>
                           </div>
