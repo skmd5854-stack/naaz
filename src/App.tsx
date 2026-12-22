@@ -608,7 +608,13 @@ export default function App() {
       waUrl: updatedWaUrl,
     };
 
-    await saveWhatsappOrderToFirestore({
+    // Extract phone & address from customerNote
+    const phoneMatch = customerNote.match(/Phone:\s*([^|]+)/i);
+    const addressMatch = customerNote.match(/Address:\s*([\s\S]+)$/i);
+    const parsedPhone = phoneMatch ? phoneMatch[1].trim() : '';
+    const parsedAddress = addressMatch ? addressMatch[1].trim() : '';
+
+    const firestoreTask = saveWhatsappOrderToFirestore({
       ...chatEntry,
       customerName,
       customerNote: enrichedCustomerNote,
@@ -616,51 +622,66 @@ export default function App() {
       deliveryCharge,
     });
 
-    // Extract phone & address from customerNote or pass structured fields via API
-    const phoneMatch = customerNote.match(/Phone:\s*([^|]+)/i);
-    const addressMatch = customerNote.match(/Address:\s*([\s\S]+)$/i);
-    const parsedPhone = phoneMatch ? phoneMatch[1].trim() : '';
-    const parsedAddress = addressMatch ? addressMatch[1].trim() : '';
+    const telegramTask =
+      customerName && parsedPhone && parsedAddress
+        ? fetch('/api/orders/telegram', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              customerName,
+              customerPhone: parsedPhone,
+              customerAddress: parsedAddress,
+              productTitle: lead.productTitle,
+              variantSummary: activeVariantSummary,
+              quantity: effectiveQty,
+              paymentMethod,
+              transactionId: resolvedTransactionId,
+              deliveryArea,
+              deliveryCharge,
+              totalAmount,
+              items: cartList
+                ? cartList.map((item) => ({
+                    title: item.product.title,
+                    variant: `${item.selectedSize}/${item.selectedColor}`,
+                    quantity: item.quantity,
+                    price: item.product.price * item.quantity,
+                  }))
+                : undefined,
+            }),
+          }).then((tgRes) => {
+            if (!tgRes.ok) {
+              console.warn('Telegram notification not delivered:', tgRes.status);
+              return false;
+            }
+            return true;
+          })
+        : Promise.resolve(false);
 
-    if (customerName && parsedPhone && parsedAddress) {
-      try {
-        const tgRes = await fetch('/api/orders/telegram', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            customerName,
-            customerPhone: parsedPhone,
-            customerAddress: parsedAddress,
-            productTitle: lead.productTitle,
-            variantSummary: activeVariantSummary,
-            quantity: effectiveQty,
-            paymentMethod,
-            transactionId: resolvedTransactionId,
-            deliveryArea,
-            deliveryCharge,
-            totalAmount,
-            items: cartList
-              ? cartList.map((item) => ({
-                  title: item.product.title,
-                  variant: `${item.selectedSize}/${item.selectedColor}`,
-                  quantity: item.quantity,
-                  price: item.product.price * item.quantity,
-                }))
-              : undefined,
-          }),
-        });
-        if (!tgRes.ok) {
-          console.warn('Telegram notification not delivered:', tgRes.status);
-        }
-      } catch (err) {
-        console.warn('Telegram notification request failed:', err);
-      }
+    const [firestoreResult, telegramResult] = await Promise.allSettled([
+      firestoreTask,
+      telegramTask,
+    ]);
+
+    const savedInFirestore = firestoreResult.status === 'fulfilled';
+    const sentToTelegram =
+      telegramResult.status === 'fulfilled' && telegramResult.value === true;
+
+    if (!savedInFirestore) {
+      console.warn('Firestore order save failed:', firestoreResult.reason);
+    }
+    if (telegramResult.status === 'rejected') {
+      console.warn('Telegram notification request failed:', telegramResult.reason);
+    }
+    if (!savedInFirestore && !sentToTelegram) {
+      throw firestoreResult.status === 'rejected'
+        ? firestoreResult.reason
+        : new Error('Could not submit order.');
     }
 
     if (cartList) {
       setCartItems([]);
     }
-    setOrderSavedInFirestore(true);
+    setOrderSavedInFirestore(savedInFirestore);
     setDispatchLead((current) =>
       current && current.id === lead.id
         ? {
