@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Banknote,
-  CheckCircle2,
   CheckSquare,
   Clock,
   Download,
@@ -62,6 +62,108 @@ function generateTransactionId(): string {
     randNum = 1000 + (arr[0] % 9000);
   }
   return `TXN-${datePart}-${randNum}`;
+}
+
+const CELEBRATION_PARTICLES = [
+  { angle: -90, distance: 56, size: 7, color: '#d4a438', shape: 'circle', delay: 0.14 },
+  { angle: -58, distance: 68, size: 6, color: '#22c55e', shape: 'rect', delay: 0.16 },
+  { angle: -25, distance: 74, size: 7, color: '#d4a438', shape: 'rect', delay: 0.12 },
+  { angle: 8, distance: 64, size: 5, color: '#006d2f', shape: 'circle', delay: 0.18 },
+  { angle: 36, distance: 60, size: 6, color: '#f5c542', shape: 'rect', delay: 0.15 },
+  { angle: 68, distance: 54, size: 5, color: '#22c55e', shape: 'circle', delay: 0.17 },
+  { angle: 112, distance: 54, size: 5, color: '#d4a438', shape: 'circle', delay: 0.16 },
+  { angle: 144, distance: 60, size: 6, color: '#006d2f', shape: 'rect', delay: 0.14 },
+  { angle: 172, distance: 66, size: 5, color: '#22c55e', shape: 'circle', delay: 0.19 },
+  { angle: -155, distance: 74, size: 7, color: '#d4a438', shape: 'rect', delay: 0.13 },
+  { angle: -122, distance: 68, size: 6, color: '#22c55e', shape: 'rect', delay: 0.15 },
+  { angle: -102, distance: 52, size: 5, color: '#f5c542', shape: 'circle', delay: 0.18 },
+] as const;
+
+function OrderSuccessEmblem() {
+  return (
+    <div
+      className="relative w-20 h-20 mx-auto flex items-center justify-center"
+      aria-hidden="true"
+    >
+      {/* Expanding ripple rings */}
+      <motion.span
+        initial={{ scale: 0.6, opacity: 0.65 }}
+        animate={{ scale: 1.9, opacity: 0 }}
+        transition={{ duration: 0.9, delay: 0.12, ease: 'easeOut' }}
+        className="absolute inset-2 rounded-full border-2 border-[#25D366]/60"
+      />
+      <motion.span
+        initial={{ scale: 0.6, opacity: 0.55 }}
+        animate={{ scale: 1.55, opacity: 0 }}
+        transition={{ duration: 0.75, delay: 0.24, ease: 'easeOut' }}
+        className="absolute inset-2 rounded-full border-2 border-[#d4a438]/70"
+      />
+
+      {/* Radial gold & emerald confetti burst */}
+      {CELEBRATION_PARTICLES.map((particle, idx) => {
+        const rad = (particle.angle * Math.PI) / 180;
+        const x = Math.cos(rad) * particle.distance;
+        const y = Math.sin(rad) * particle.distance;
+        return (
+          <motion.span
+            key={idx}
+            initial={{ x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }}
+            animate={{
+              x: [0, x, x * 1.12],
+              y: [0, y, y * 1.12 + 10],
+              scale: [0, 1.15, 0.75],
+              opacity: [0, 1, 0],
+              rotate: particle.shape === 'rect' ? 140 : 0,
+            }}
+            transition={{
+              duration: 0.95,
+              delay: particle.delay,
+              ease: [0.22, 1, 0.36, 1],
+              times: [0, 0.58, 1],
+            }}
+            className="absolute pointer-events-none"
+            style={{
+              width: particle.size,
+              height: particle.shape === 'rect' ? particle.size * 0.55 : particle.size,
+              borderRadius: particle.shape === 'rect' ? 2 : 9999,
+              backgroundColor: particle.color,
+            }}
+          />
+        );
+      })}
+
+      {/* Springing emerald badge with drawn SVG checkmark */}
+      <motion.div
+        initial={{ scale: 0.4, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 20, mass: 0.8 }}
+        className="relative w-16 h-16 rounded-full bg-gradient-to-br from-[#22c55e] to-[#006d2f] shadow-lg shadow-[#22c55e]/30 flex items-center justify-center ring-4 ring-[#22c55e]/15"
+      >
+        <svg viewBox="0 0 48 48" fill="none" className="w-9 h-9">
+          <motion.circle
+            cx="24"
+            cy="24"
+            r="20"
+            stroke="rgba(255,255,255,0.28)"
+            strokeWidth="2.5"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+          />
+          <motion.path
+            d="M14.5 24.8L21 31.3L34 17.5"
+            stroke="#ffffff"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.4, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </svg>
+      </motion.div>
+    </div>
+  );
 }
 
 function wrapCanvasLines(
@@ -605,99 +707,183 @@ export function WhatsAppDispatchModal({
           </div>
 
           {/* Right Column: White Your Details Card */}
-          <div className="md:col-span-7 rounded-2xl bg-white border border-[#e6dfd3] p-4 shadow-sm">
+          <div className="md:col-span-7 relative overflow-hidden rounded-2xl bg-white border border-[#e6dfd3] p-4 shadow-sm">
+            <AnimatePresence mode="wait">
             {orderConfirmed && confirmedReceipt ? (
-              <div className="py-2 space-y-4">
+              <motion.div
+                key="order-confirmed-view"
+                initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                className="py-2 space-y-3.5"
+              >
                 <div className="text-center space-y-2">
-                  <div className="w-12 h-12 rounded-full bg-[#25D366]/15 text-[#006d2f] inline-flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-7 h-7" />
-                  </div>
-                  <h4 className="font-display text-lg font-bold text-[#191c1e]">
+                  <OrderSuccessEmblem />
+                  <motion.h4
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.32, delay: 0.24, ease: 'easeOut' }}
+                    className="font-display text-xl font-extrabold tracking-tight text-[#191c1e]"
+                  >
                     Order Confirmed!
-                  </h4>
-                  <div className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 border border-red-200 px-3.5 py-1 text-xs sm:text-sm font-extrabold text-red-600">
+                  </motion.h4>
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.28, delay: 0.32 }}
+                    className="text-xs text-[#565e74]"
+                  >
+                    Thank you, {confirmedReceipt.customerName}. Your order has been received.
+                  </motion.p>
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.92, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{ duration: 0.32, delay: 0.36, ease: 'easeOut' }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 border border-red-200 px-3.5 py-1 text-xs sm:text-sm font-extrabold text-red-600"
+                  >
                     <Clock className="w-4 h-4 text-red-600 shrink-0" />
                     <span>Delivery within 24 Hours</span>
-                  </div>
+                  </motion.div>
                 </div>
 
                 {/* Order Confirmation Summary */}
-                <div className="rounded-xl bg-[#f8fafc] border border-[#e2e8f0] divide-y divide-[#e2e8f0] text-xs">
-                  <div className="px-3.5 py-2 flex items-center justify-between gap-2">
-                    <span className="text-[#565e74]">Transaction ID</span>
-                    <span className="font-mono font-bold text-[#191c1e] tabular-nums">
-                      {confirmedReceipt.transactionId}
-                    </span>
-                  </div>
-                  <div className="px-3.5 py-2 flex items-center justify-between gap-2">
-                    <span className="text-[#565e74]">Name</span>
-                    <span className="font-semibold text-[#191c1e] text-right">
-                      {confirmedReceipt.customerName}
-                    </span>
-                  </div>
-                  <div className="px-3.5 py-2 flex items-center justify-between gap-2">
-                    <span className="text-[#565e74]">Phone</span>
-                    <span className="font-semibold text-[#191c1e] tabular-nums">
-                      {confirmedReceipt.customerPhone}
-                    </span>
-                  </div>
-                  <div className="px-3.5 py-2 flex items-start justify-between gap-3">
-                    <span className="text-[#565e74] shrink-0">Address</span>
-                    <span className="font-medium text-[#191c1e] text-right leading-snug">
-                      {confirmedReceipt.customerAddress}
-                    </span>
-                  </div>
-                  <div className="px-3.5 py-2 flex items-start justify-between gap-3">
-                    <span className="text-[#565e74] shrink-0">Product</span>
-                    <span className="font-semibold text-[#191c1e] text-right leading-snug">
-                      {confirmedReceipt.productSummary}
-                    </span>
-                  </div>
-                  <div className="px-3.5 py-2 flex items-center justify-between gap-2">
-                    <span className="text-[#565e74]">Quantity</span>
-                    <span className="font-semibold text-[#191c1e] tabular-nums">
-                      {confirmedReceipt.quantity}
-                    </span>
-                  </div>
-                  <div className="px-3.5 py-2 flex items-center justify-between gap-2">
-                    <span className="text-[#565e74]">Payment Method</span>
-                    <span className="font-semibold text-[#191c1e]">
-                      {confirmedReceipt.paymentMethod}
-                    </span>
-                  </div>
-                  <div className="px-3.5 py-2 flex items-center justify-between gap-2 bg-[#f0fdf4]/70">
-                    <span className="font-bold text-[#191c1e]">Total Payable</span>
-                    <span className="font-display font-extrabold text-sm text-[#006d2f] tabular-nums">
-                      {confirmedReceipt.totalLabel}
-                    </span>
-                  </div>
-                </div>
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.36, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                  className="rounded-xl bg-[#f8fafc] border border-[#e2e8f0] divide-y divide-[#e2e8f0] text-xs"
+                >
+                  {[
+                    {
+                      label: 'Transaction ID',
+                      value: confirmedReceipt.transactionId,
+                      valueClass: 'font-mono font-bold text-[#191c1e] tabular-nums',
+                      rowClass: '',
+                      alignTop: false,
+                    },
+                    {
+                      label: 'Name',
+                      value: confirmedReceipt.customerName,
+                      valueClass: 'font-semibold text-[#191c1e] text-right',
+                      rowClass: '',
+                      alignTop: false,
+                    },
+                    {
+                      label: 'Phone',
+                      value: confirmedReceipt.customerPhone,
+                      valueClass: 'font-semibold text-[#191c1e] tabular-nums',
+                      rowClass: '',
+                      alignTop: false,
+                    },
+                    {
+                      label: 'Address',
+                      value: confirmedReceipt.customerAddress,
+                      valueClass: 'font-medium text-[#191c1e] text-right leading-snug',
+                      rowClass: '',
+                      alignTop: true,
+                    },
+                    {
+                      label: 'Product',
+                      value: confirmedReceipt.productSummary,
+                      valueClass: 'font-semibold text-[#191c1e] text-right leading-snug',
+                      rowClass: '',
+                      alignTop: true,
+                    },
+                    {
+                      label: 'Quantity',
+                      value: String(confirmedReceipt.quantity),
+                      valueClass: 'font-semibold text-[#191c1e] tabular-nums',
+                      rowClass: '',
+                      alignTop: false,
+                    },
+                    {
+                      label: 'Payment Method',
+                      value: confirmedReceipt.paymentMethod,
+                      valueClass: 'font-semibold text-[#191c1e]',
+                      rowClass: '',
+                      alignTop: false,
+                    },
+                    {
+                      label: 'Total Payable',
+                      value: confirmedReceipt.totalLabel,
+                      valueClass: 'font-display font-extrabold text-sm text-[#006d2f] tabular-nums',
+                      rowClass: 'bg-[#f0fdf4]/70',
+                      alignTop: false,
+                      boldLabel: true,
+                    },
+                  ].map((row, idx) => (
+                    <motion.div
+                      key={row.label}
+                      initial={{ opacity: 0, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{
+                        duration: 0.24,
+                        delay: 0.46 + idx * 0.035,
+                        ease: 'easeOut',
+                      }}
+                      className={`px-3.5 py-2 flex justify-between gap-3 ${
+                        row.alignTop ? 'items-start' : 'items-center'
+                      } ${row.rowClass}`}
+                    >
+                      <span
+                        className={
+                          row.boldLabel
+                            ? 'font-bold text-[#191c1e]'
+                            : 'text-[#565e74] shrink-0'
+                        }
+                      >
+                        {row.label}
+                      </span>
+                      <span className={row.valueClass}>{row.value}</span>
+                    </motion.div>
+                  ))}
+                </motion.div>
 
-                <p className="text-[11px] font-medium text-[#006d2f] text-center">
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.28, delay: 0.76 }}
+                  className="text-[11px] font-medium text-[#006d2f] text-center"
+                >
                   Covered by our Easy 2-Day Replacement &amp; Return Policy.
-                </p>
+                </motion.p>
 
                 {/* Two Buttons Below: OK and Download */}
-                <div className="grid grid-cols-2 gap-2.5 pt-1">
-                  <button
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                  className="grid grid-cols-2 gap-2.5 pt-1"
+                >
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.97 }}
                     onClick={onClose}
                     className="h-11 rounded-xl bg-[#191c1e] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     OK
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     type="button"
+                    whileTap={{ scale: 0.97 }}
                     onClick={handleDownloadReceipt}
                     className="h-11 rounded-xl bg-gradient-to-r from-[#d4a438] to-[#a67c1e] hover:from-[#c5962c] hover:to-[#946c16] text-[#191c1e] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Download className="w-4 h-4 shrink-0" />
                     <span>Download</span>
-                  </button>
-                </div>
-              </div>
+                  </motion.button>
+                </motion.div>
+              </motion.div>
             ) : (
-              <form onSubmit={handleConfirmOrder} className="space-y-3">
+              <motion.form
+                key="order-form-view"
+                initial={{ opacity: 1 }}
+                exit={{ opacity: 0, scale: 0.96, y: -8 }}
+                transition={{ duration: 0.2, ease: 'easeIn' }}
+                onSubmit={handleConfirmOrder}
+                className="space-y-3"
+              >
                 <div className="flex items-center gap-2 pb-1">
                   <Package className="w-4 h-4 text-[#b88924]" />
                   <h4 className="font-display text-sm font-bold text-[#191c1e]">
@@ -900,8 +1086,9 @@ export function WhatsAppDispatchModal({
 
                 {/* Action Buttons */}
                 <div className="space-y-2 pt-0.5">
-                  <button
+                  <motion.button
                     type="submit"
+                    whileTap={{ scale: 0.98 }}
                     disabled={isConfirming || isSavingToFirestore}
                     className="w-full h-10 rounded-full bg-gradient-to-r from-[#d4a438] to-[#a67c1e] hover:from-[#c5962c] hover:to-[#946c16] disabled:opacity-60 text-[#191c1e] font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
                   >
@@ -916,7 +1103,7 @@ export function WhatsAppDispatchModal({
                         <span>Confirm Order</span>
                       </>
                     )}
-                  </button>
+                  </motion.button>
 
                   <a
                     href={liveWaUrl}
@@ -950,8 +1137,9 @@ export function WhatsAppDispatchModal({
                     the product.
                   </span>
                 </div>
-              </form>
+              </motion.form>
             )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

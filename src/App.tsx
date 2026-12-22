@@ -635,7 +635,7 @@ export default function App() {
 
     // Extract phone & address from customerNote or pass structured fields via API
     const phoneMatch = customerNote.match(/Phone:\s*([^|]+)/i);
-    const addressMatch = customerNote.match(/Address:\s*([^|]+)/i);
+    const addressMatch = customerNote.match(/Address:\s*([\s\S]+)$/i);
     const parsedPhone = phoneMatch ? phoneMatch[1].trim() : '';
     const parsedAddress = addressMatch ? addressMatch[1].trim() : '';
 
