@@ -30,7 +30,6 @@ import {
   formatINR,
   formatWhatsAppMessage,
   INITIAL_DELIVERY_ZONES,
-  INITIAL_PRODUCTS,
 } from './data/initialCatalog';
 import { auth, googleProvider } from './firebase';
 import {
@@ -41,7 +40,6 @@ import {
   deleteProductInFirestore,
   saveWhatsappOrderToFirestore,
   seedInitialDeliveryZonesIfEmpty,
-  seedInitialProductsIfEmpty,
   subscribeToCustomerProfile,
   subscribeToDeliveryZones,
   subscribeToProducts,
@@ -152,7 +150,6 @@ export default function App() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const hasSeededRef = useRef(false);
   const hasSeededZonesRef = useRef(false);
 
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(
@@ -223,14 +220,6 @@ export default function App() {
   }, [authUser]);
 
   useEffect(() => {
-    if (!isAdmin || hasSeededRef.current) return;
-    hasSeededRef.current = true;
-    void seedInitialProductsIfEmpty(INITIAL_PRODUCTS).catch((err) => {
-      console.error('Failed to seed initial catalog to Firestore:', err);
-    });
-  }, [isAdmin]);
-
-  useEffect(() => {
     if (!isAdmin || hasSeededZonesRef.current) return;
     hasSeededZonesRef.current = true;
     void seedInitialDeliveryZonesIfEmpty(INITIAL_DELIVERY_ZONES).catch(
@@ -278,13 +267,7 @@ export default function App() {
     throw fatalFirestoreError;
   }
 
-  const products = useMemo(() => {
-    if (!hasLoadedFirestore) return INITIAL_PRODUCTS;
-    if (firestoreProducts.length === 0 && !isAdmin) {
-      return INITIAL_PRODUCTS;
-    }
-    return firestoreProducts;
-  }, [hasLoadedFirestore, firestoreProducts, isAdmin]);
+  const products = firestoreProducts;
 
   const deliveryZones = useMemo(() => {
     if (!hasLoadedZones) return INITIAL_DELIVERY_ZONES;
@@ -799,6 +782,7 @@ export default function App() {
       ) : (
         <StorefrontView
           products={products}
+          isLoadingProducts={!hasLoadedFirestore}
           deliveryZones={deliveryZones}
           settings={settings}
           authUser={authUser}

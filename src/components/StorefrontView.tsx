@@ -38,6 +38,7 @@ import { InfoDrawerModal, InfoModalType } from './InfoDrawerModal';
 
 interface StorefrontViewProps {
   products: Product[];
+  isLoadingProducts?: boolean;
   deliveryZones: DeliveryZone[];
   settings: StoreSettings;
   authUser: FirebaseUser | null;
@@ -85,6 +86,7 @@ const FILTER_OPTIONS: FilterOption[] = [
 
 export function StorefrontView({
   products,
+  isLoadingProducts = false,
   deliveryZones,
   settings,
   authUser,
@@ -593,8 +595,11 @@ export function StorefrontView({
 
               <div className="flex items-center gap-3 text-xs text-[#565e74] whitespace-nowrap shrink-0">
                 <span className="tabular-nums">
-                  Showing {filteredProducts.length} curated{' '}
-                  {filteredProducts.length === 1 ? 'product' : 'products'}
+                  {isLoadingProducts
+                    ? 'Loading products...'
+                    : `Showing ${filteredProducts.length} curated ${
+                        filteredProducts.length === 1 ? 'product' : 'products'
+                      }`}
                 </span>
                 <span aria-hidden="true" className="text-[#cbd5e1]">
                   |
@@ -606,8 +611,43 @@ export function StorefrontView({
               </div>
             </div>
 
-            {/* 4-Column Product Grid */}
-            {filteredProducts.length === 0 ? (
+            {/* Product Grid */}
+            {isLoadingProducts ? (
+              <div
+                aria-busy="true"
+                aria-label="Loading products"
+                className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5"
+              >
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl sm:rounded-2xl bg-white border border-[#e2e8f0] p-2.5 sm:p-3.5 animate-pulse flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="w-full aspect-square rounded-lg sm:rounded-xl bg-[#f1f5f9] mb-2.5 sm:mb-3.5" />
+                      <div className="space-y-1.5">
+                        <div className="h-3.5 sm:h-4 w-4/5 rounded bg-[#e2e8f0]" />
+                        <div className="h-3 w-3/5 rounded bg-[#f1f5f9]" />
+                      </div>
+                    </div>
+                    <div className="pt-3 sm:pt-4 mt-2 sm:mt-3 space-y-2">
+                      <div className="h-5 sm:h-6 w-20 rounded bg-[#e2e8f0]" />
+                      <div className="h-8 sm:h-9 w-full rounded-lg sm:rounded-xl bg-[#f1f5f9]" />
+                      <div className="h-9 sm:h-10 w-full rounded-lg sm:rounded-xl bg-[#e2e8f0]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : products.length === 0 ? (
+              <div className="rounded-2xl bg-white border border-[#e2e8f0] p-12 text-center space-y-2">
+                <p className="font-display text-lg font-bold text-[#191c1e]">
+                  No products available yet
+                </p>
+                <p className="text-sm text-[#565e74]">
+                  New products added in the Admin Panel will appear here right away.
+                </p>
+              </div>
+            ) : filteredProducts.length === 0 ? (
               <div className="rounded-2xl bg-white border border-[#e2e8f0] p-12 text-center space-y-3">
                 <p className="font-display text-lg font-bold text-[#191c1e]">
                   No products match your filter
