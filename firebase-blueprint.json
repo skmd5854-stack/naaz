@@ -1,0 +1,404 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A curated D2C product listed on the NShop storefront and managed in NShop Admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique product identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "description": "Product SKU code.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the product.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "shortTitle": {
+          "type": "string",
+          "description": "Short product label for WhatsApp intent previews.",
+          "maxLength": 80
+        },
+        "shortSpec": {
+          "type": "string",
+          "description": "One-line specification shown on storefront product cards.",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "whatsappDescription": {
+          "type": "string",
+          "description": "Detailed description pre-populated for WhatsApp intent.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "description": "Storefront category.",
+          "enum": [
+            "Home & Kitchen",
+            "Electronics",
+            "Accessories",
+            "Food",
+            "Fertilizer",
+            "Clothing"
+          ]
+        },
+        "collectionTag": {
+          "type": "string",
+          "description": "Collection label shown in Quick View.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "price": {
+          "type": "number",
+          "description": "Selling price in INR."
+        },
+        "mrp": {
+          "type": "number",
+          "description": "Maximum retail price in INR."
+        },
+        "status": {
+          "type": "string",
+          "description": "Stock availability state.",
+          "enum": ["in_stock", "low_stock", "out_of_stock"]
+        },
+        "lowStockCount": {
+          "type": "number",
+          "description": "Remaining stock units when low_stock."
+        },
+        "isTrending": {
+          "type": "boolean",
+          "description": "Whether product is marked trending."
+        },
+        "isNewArrival": {
+          "type": "boolean",
+          "description": "Whether product is marked as a new arrival."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Average customer rating."
+        },
+        "reviewCount": {
+          "type": "number",
+          "description": "Verified customer review count."
+        },
+        "image": {
+          "type": "string",
+          "description": "Primary product image URL or optimized data URI.",
+          "minLength": 1,
+          "maxLength": 750000
+        },
+        "gallery": {
+          "type": "array",
+          "description": "Up to 5 product gallery image URLs."
+        },
+        "provenance": {
+          "type": "string",
+          "description": "Origin and craftsmanship provenance text.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "colors": {
+          "type": "array",
+          "description": "Available color options."
+        },
+        "sizeSectionLabel": {
+          "type": "string",
+          "description": "Heading label for the size/variant selector.",
+          "maxLength": 60
+        },
+        "sizes": {
+          "type": "array",
+          "description": "Available size or pack options."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Key feature checkmarks."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when product was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when product was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "sku",
+        "title",
+        "shortSpec",
+        "whatsappDescription",
+        "category",
+        "collectionTag",
+        "price",
+        "mrp",
+        "status",
+        "rating",
+        "reviewCount",
+        "image",
+        "gallery",
+        "provenance",
+        "colors",
+        "sizes",
+        "highlights",
+        "createdAt"
+      ]
+    },
+    "WhatsAppOrder": {
+      "title": "WhatsAppOrder",
+      "description": "A buyer chat or WhatsApp order intent submitted from the NShop storefront.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique order intent ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Referenced product ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "description": "Product SKU.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "productTitle": {
+          "type": "string",
+          "description": "Ordered product title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "variantSummary": {
+          "type": "string",
+          "description": "Selected size and color summary.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "price": {
+          "type": "number",
+          "description": "Quoted selling price in INR."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Optional customer name entered before chat.",
+          "maxLength": 100
+        },
+        "customerNote": {
+          "type": "string",
+          "description": "Optional chat message or delivery note entered by the user.",
+          "maxLength": 500
+        },
+        "deliveryArea": {
+          "type": "string",
+          "description": "Selected delivery zone name.",
+          "maxLength": 120
+        },
+        "deliveryCharge": {
+          "type": "number",
+          "description": "Delivery charge in INR (0 for special free zones)."
+        },
+        "message": {
+          "type": "string",
+          "description": "Complete formatted WhatsApp message sent by buyer.",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "waUrl": {
+          "type": "string",
+          "description": "Encoded https://wa.me/919093655683 link.",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "description": "Order chat status.",
+          "enum": ["Pending Chat", "Confirmed", "Dispatched"]
+        },
+        "channel": {
+          "type": "string",
+          "description": "Originating storefront surface.",
+          "enum": ["Storefront Card", "Quick View Modal", "Header Direct"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the chat/order intent was saved."
+        }
+      },
+      "required": [
+        "id",
+        "productId",
+        "sku",
+        "productTitle",
+        "variantSummary",
+        "price",
+        "message",
+        "waUrl",
+        "status",
+        "channel",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized NShop Admin record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified admin email.",
+          "maxLength": 254
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Registered NShop customer account profile keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Customer display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Customer email address.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional customer WhatsApp or phone number.",
+          "maxLength": 24
+        },
+        "address": {
+          "type": "string",
+          "description": "Optional default delivery address.",
+          "maxLength": 300
+        },
+        "role": {
+          "type": "string",
+          "description": "Fixed customer role.",
+          "enum": ["customer"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the customer account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the customer account was last updated."
+        }
+      },
+      "required": ["uid", "fullName", "email", "role", "createdAt"]
+    },
+    "DeliveryZone": {
+      "title": "DeliveryZone",
+      "description": "Configured delivery area specifying free special areas or paid distant delivery charges.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique delivery zone ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "areaName": {
+          "type": "string",
+          "description": "Place or zone name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "deliveryType": {
+          "type": "string",
+          "description": "Whether delivery is free (special zone) or paid (distant zone).",
+          "enum": ["free", "paid"]
+        },
+        "charge": {
+          "type": "number",
+          "description": "Delivery fee in INR (0 for free, >0 for paid)."
+        },
+        "estimatedDays": {
+          "type": "string",
+          "description": "Optional estimated delivery timeframe.",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the delivery zone was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the delivery zone was last updated."
+        }
+      },
+      "required": ["id", "areaName", "deliveryType", "charge", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable product catalog managed by verified NShop Admins."
+    },
+    "/deliveryZones/{zoneId}": {
+      "schema": { "$ref": "#/entities/DeliveryZone" },
+      "description": "Publicly readable delivery zones and charges managed by verified NShop Admin."
+    },
+    "/whatsappOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/WhatsAppOrder" },
+      "description": "Customer WhatsApp chat & order intents persisted to Firestore when users chat or submit order details."
+    },
+    "/customers/{userId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer account profiles keyed by Firebase Auth UID."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Allowlisted admin accounts."
+    }
+  }
+}

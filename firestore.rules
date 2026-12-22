@@ -1,0 +1,324 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'skmd5854@gmail.com';
+    }
+
+    function isValidCategory(cat) {
+      return cat in [
+        'Home & Kitchen',
+        'Electronics',
+        'Accessories',
+        'Food',
+        'Fertilizer',
+        'Clothing'
+      ];
+    }
+
+    function isValidProductStatus(st) {
+      return st in ['in_stock', 'low_stock', 'out_of_stock'];
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+        'id',
+        'sku',
+        'title',
+        'shortSpec',
+        'whatsappDescription',
+        'category',
+        'collectionTag',
+        'price',
+        'mrp',
+        'status',
+        'rating',
+        'reviewCount',
+        'image',
+        'gallery',
+        'provenance',
+        'colors',
+        'sizes',
+        'highlights',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'sku',
+        'title',
+        'shortTitle',
+        'shortSpec',
+        'whatsappDescription',
+        'category',
+        'collectionTag',
+        'price',
+        'mrp',
+        'status',
+        'lowStockCount',
+        'isTrending',
+        'isNewArrival',
+        'rating',
+        'reviewCount',
+        'image',
+        'gallery',
+        'provenance',
+        'colors',
+        'sizeSectionLabel',
+        'sizes',
+        'highlights',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 64 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+      (!('shortTitle' in data) || (data.shortTitle is string && data.shortTitle.size() <= 80)) &&
+      data.shortSpec is string && data.shortSpec.size() >= 1 && data.shortSpec.size() <= 240 &&
+      data.whatsappDescription is string && data.whatsappDescription.size() >= 1 && data.whatsappDescription.size() <= 500 &&
+      isValidCategory(data.category) &&
+      data.collectionTag is string && data.collectionTag.size() >= 1 && data.collectionTag.size() <= 100 &&
+      data.price is number && data.price > 0 && data.price <= 10000000 &&
+      data.mrp is number && data.mrp >= data.price && data.mrp <= 10000000 &&
+      isValidProductStatus(data.status) &&
+      (!('lowStockCount' in data) || (data.lowStockCount is number && data.lowStockCount >= 0 && data.lowStockCount <= 10000)) &&
+      (!('isTrending' in data) || data.isTrending is bool) &&
+      (!('isNewArrival' in data) || data.isNewArrival is bool) &&
+      data.rating is number && data.rating >= 0 && data.rating <= 5 &&
+      data.reviewCount is number && data.reviewCount >= 0 &&
+      data.image is string && data.image.size() >= 1 && data.image.size() <= 750000 &&
+      data.gallery is list && data.gallery.size() >= 1 && data.gallery.size() <= 5 && data.gallery[0] is string && data.gallery[0].size() >= 1 && data.gallery[0].size() <= 750000 &&
+      data.provenance is string && data.provenance.size() >= 1 && data.provenance.size() <= 200 &&
+      data.colors is list && data.colors.size() >= 1 && data.colors.size() <= 10 && data.colors[0] is map &&
+      (!('sizeSectionLabel' in data) || (data.sizeSectionLabel is string && data.sizeSectionLabel.size() <= 60)) &&
+      data.sizes is list && data.sizes.size() >= 1 && data.sizes.size() <= 10 && data.sizes[0] is map &&
+      data.highlights is list && data.highlights.size() >= 1 && data.highlights.size() <= 10 && data.highlights[0] is string;
+    }
+
+    function isValidWhatsappOrder(data) {
+      return data.keys().hasAll([
+        'id',
+        'productId',
+        'sku',
+        'productTitle',
+        'variantSummary',
+        'price',
+        'message',
+        'waUrl',
+        'status',
+        'channel',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'productId',
+        'sku',
+        'productTitle',
+        'variantSummary',
+        'price',
+        'customerName',
+        'customerNote',
+        'deliveryArea',
+        'deliveryCharge',
+        'message',
+        'waUrl',
+        'status',
+        'channel',
+        'createdAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.productId) &&
+      data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 64 &&
+      data.productTitle is string && data.productTitle.size() >= 1 && data.productTitle.size() <= 160 &&
+      data.variantSummary is string && data.variantSummary.size() >= 1 && data.variantSummary.size() <= 160 &&
+      data.price is number && data.price > 0 && data.price <= 10000000 &&
+      (!('customerName' in data) || (data.customerName is string && data.customerName.size() <= 100)) &&
+      (!('customerNote' in data) || (data.customerNote is string && data.customerNote.size() <= 500)) &&
+      (!('deliveryArea' in data) || (data.deliveryArea is string && data.deliveryArea.size() <= 120)) &&
+      (!('deliveryCharge' in data) || (data.deliveryCharge is number && data.deliveryCharge >= 0 && data.deliveryCharge <= 100000)) &&
+      data.message is string && data.message.size() >= 1 && data.message.size() <= 1200 &&
+      data.waUrl is string && data.waUrl.size() >= 1 && data.waUrl.size() <= 2000 &&
+      data.status in ['Pending Chat', 'Confirmed', 'Dispatched'] &&
+      data.channel in ['Storefront Card', 'Quick View Modal', 'Header Direct'];
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll([
+        'uid',
+        'fullName',
+        'email',
+        'role',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'fullName',
+        'email',
+        'phone',
+        'address',
+        'role',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == request.auth.uid &&
+      data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+      (!('phone' in data) || (data.phone is string && data.phone.size() <= 24)) &&
+      (!('address' in data) || (data.address is string && data.address.size() <= 300)) &&
+      data.role == 'customer';
+    }
+
+    function isValidDeliveryZone(data) {
+      return data.keys().hasAll([
+        'id',
+        'areaName',
+        'deliveryType',
+        'charge',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'areaName',
+        'deliveryType',
+        'charge',
+        'estimatedDays',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.areaName is string && data.areaName.size() >= 1 && data.areaName.size() <= 120 &&
+      data.deliveryType in ['free', 'paid'] &&
+      data.charge is number && data.charge >= 0 && data.charge <= 100000 &&
+      ((data.deliveryType == 'free' && data.charge == 0) || (data.deliveryType == 'paid' && data.charge > 0)) &&
+      (!('estimatedDays' in data) || (data.estimatedDays is string && data.estimatedDays.size() <= 60));
+    }
+
+    // --- Collection Rules ---
+
+    // Connection validation probe (no PII)
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Admin directory (locked strictly; only skmd5854@gmail.com holds admin rights)
+    match /admins/{userId} {
+      allow get: if isAdmin() && isValidId(userId) && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Customer account profiles (strict owner isolation + admin read/delete)
+    match /customers/{userId} {
+      allow get: if isValidId(userId) && (
+        (isSignedIn() && request.auth.uid == userId) ||
+        isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidCustomer(incoming()) &&
+        incoming().uid == userId &&
+        (!('email' in request.auth.token) || incoming().email == request.auth.token.email) &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidCustomer(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'address', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Storefront Product Catalog (public read for storefront, admin-only mutations)
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().id == productId &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['price', 'mrp', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'shortTitle', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['image', 'gallery', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        );
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Delivery Zones & Charges (public read for storefront checkout, admin-only mutations)
+    match /deliveryZones/{zoneId} {
+      allow get: if isValidId(zoneId);
+      allow list: if true;
+      allow create: if isAdmin() &&
+        isValidId(zoneId) &&
+        isValidDeliveryZone(incoming()) &&
+        incoming().id == zoneId &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(zoneId) &&
+        isValidDeliveryZone(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['areaName', 'deliveryType', 'charge', 'estimatedDays', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(zoneId);
+    }
+
+    // Buyer WhatsApp Chat & Order Intents (shoppers can create validated chat intents; only admin reads/manages)
+    match /whatsappOrders/{orderId} {
+      allow create: if isValidId(orderId) &&
+        isValidWhatsappOrder(incoming()) &&
+        incoming().id == orderId &&
+        incoming().status == 'Pending Chat' &&
+        incoming().createdAt == request.time;
+      allow get: if isAdmin() && isValidId(orderId);
+      allow list: if isAdmin();
+      allow update: if isAdmin() &&
+        isValidId(orderId) &&
+        isValidWhatsappOrder(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+  }
+}

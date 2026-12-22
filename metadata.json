@@ -1,0 +1,6 @@
+{
+  "name": "SwiftShop — Conversational D2C Storefront & Admin",
+  "description": "Direct Emerald conversational commerce storefront, interactive quick-view configurator, and real-time SwiftAdmin WhatsApp SKU terminal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
