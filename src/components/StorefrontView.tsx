@@ -507,11 +507,6 @@ export function StorefrontView({
           <section className="hero-emerald-glow rounded-2xl border border-[#e2e8f0] px-6 py-8 sm:px-10 sm:py-10 shadow-[0_1px_3px_0_rgba(15,23,42,0.04)]">
             <div className="flex flex-col md:flex-row items-center justify-between gap-8">
               <div className="max-w-xl space-y-5">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#eceef0] px-3 py-1 text-xs font-medium text-[#3c4a3d]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#006d2f]" />
-                  <span>Live Maker Inventory · Zero Cart Friction</span>
-                </div>
-
                 <h1 className="font-display text-3xl sm:text-[44px] font-extrabold tracking-tight text-[#191c1e] leading-[1.1] text-balance">
                   {settings.heroTitle}
                 </h1>
@@ -553,13 +548,11 @@ export function StorefrontView({
               </div>
 
               <div className="flex-1 flex items-center justify-center">
-                <div className="relative w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 rounded-full overflow-hidden bg-white shadow-[0_8px_24px_-6px_rgba(15,23,42,0.08)] border border-[#e2e8f0]/80 shrink-0">
-                  <img
-                    src="/assets/aistudio/NAAZ_LOGO_2afce265.png"
-                    alt="Naaz Production Logo"
-                    className="w-full h-full object-cover object-[50%_29%] scale-[1.48]"
-                  />
-                </div>
+                <img
+                  src="/assets/aistudio/naaz_logo_clean.png"
+                  alt="Naaz Production Logo"
+                  className="w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 object-contain drop-shadow-[0_10px_24px_rgba(15,23,42,0.14)] shrink-0"
+                />
               </div>
             </div>
           </section>
@@ -1018,14 +1011,14 @@ export function StorefrontView({
                 </div>
                 <div className="text-[11px] text-[#565e74] line-clamp-2">
                   {deliveryZones.length > 0
-                    ? deliveryZones
+                    ? `${deliveryZones
                         .map((z) =>
                           z.deliveryType === 'free'
                             ? `${z.areaName}: FREE`
                             : `${z.areaName}: ${formatINR(z.charge)}`,
                         )
-                        .join(' · ')
-                    : 'Free delivery in special areas · Click to view area charges'}
+                        .join(' · ')} · অন্য যেকোনো এড্রেস: ₹30`
+                    : 'Free: Salika, Maheshpur, Dhamua, Magurpukur · অন্য যেকোনো এড্রেস: ₹30'}
                 </div>
               </div>
             </button>

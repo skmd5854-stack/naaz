@@ -130,6 +130,20 @@ export function InfoDrawerModal({
                       </div>
                     </div>
                   )}
+
+                  <div className="flex items-center justify-between gap-2 rounded-lg bg-[#fffbeb] border border-[#fde68a] px-3 py-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[#191c1e]">
+                        অন্য যেকোনো এড্রেস
+                      </div>
+                      <div className="text-[11px] text-[#565e74]">
+                        এছাড়া যেকোনো এড্রেসে ডেলিভারি চার্জ ৩০ টাকা
+                      </div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-md bg-[#fef3c7] text-[#92400e] text-[11px] font-bold tabular-nums shrink-0">
+                      ₹30
+                    </span>
+                  </div>
                 </div>
               )}
 

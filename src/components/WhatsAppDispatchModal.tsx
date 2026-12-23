@@ -167,7 +167,6 @@ function OrderSuccessEmblem() {
 }
 
 const DEFAULT_PAID_DELIVERY_CHARGE = 30;
-const AUTO_OTHER_ZONE_ID = '__auto_other_paid__';
 const AREA_STOP_WORDS = new Set([
   'near',
   'pin',
@@ -217,12 +216,26 @@ function extractAreaKeywords(areaName: string): string[] {
   return Array.from(keywords);
 }
 
+const FREE_AREA_ALIASES: Record<string, string[]> = {
+  salika: ['সালিকা', 'শালিকা'],
+  maheshpur: ['মহেশপুর'],
+  dhamua: ['ধামুয়া', 'ধামুয়া'],
+  magurpukur: ['মাগুরপুকুর'],
+};
+
+function expandKeywordAliases(keyword: string): string[] {
+  const aliases = FREE_AREA_ALIASES[keyword] || [];
+  return [keyword, ...aliases];
+}
+
 function addressContainsKeyword(normalizedAddress: string, keyword: string): boolean {
-  if (/^[a-z0-9]+$/.test(keyword)) {
-    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(normalizedAddress);
-  }
-  return normalizedAddress.includes(keyword);
+  return expandKeywordAliases(keyword).some((term) => {
+    if (/^[a-z0-9]+$/.test(term)) {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i').test(normalizedAddress);
+    }
+    return normalizedAddress.includes(term);
+  });
 }
 
 interface AddressDeliveryResult {
@@ -373,25 +386,22 @@ export function WhatsAppDispatchModal({
       : unitPrice * quantity;
   const addressDelivery = evaluateAddressDelivery(customerAddress, deliveryZones);
   const manualZone =
-    selectedZoneId === AUTO_OTHER_ZONE_ID
-      ? null
-      : deliveryZones.find((z) => z.id === selectedZoneId) || null;
-
-  const isManualOtherPaid =
-    addressDelivery.status === 'empty' && selectedZoneId === AUTO_OTHER_ZONE_ID;
+    deliveryZones.find((z) => z.id === selectedZoneId) || null;
+  const fallbackPaidZone =
+    deliveryZones.find((z) => z.deliveryType === 'paid') || null;
 
   const effectiveZoneId =
     addressDelivery.status === 'free_match' || addressDelivery.status === 'paid_match'
       ? addressDelivery.zone!.id
       : addressDelivery.status === 'other_paid'
-        ? AUTO_OTHER_ZONE_ID
+        ? fallbackPaidZone?.id || selectedZoneId
         : selectedZoneId;
 
   const effectiveDeliveryArea =
     addressDelivery.status === 'free_match' || addressDelivery.status === 'paid_match'
       ? addressDelivery.zone!.areaName
-      : addressDelivery.status === 'other_paid' || isManualOtherPaid
-        ? 'Other Area (Outside Free Delivery)'
+      : addressDelivery.status === 'other_paid'
+        ? fallbackPaidZone?.areaName || 'Standard Delivery'
         : manualZone?.areaName || 'Standard Delivery';
 
   const deliveryCharge =
@@ -399,7 +409,7 @@ export function WhatsAppDispatchModal({
       ? 0
       : addressDelivery.status === 'paid_match'
         ? addressDelivery.charge ?? DEFAULT_PAID_DELIVERY_CHARGE
-        : addressDelivery.status === 'other_paid' || isManualOtherPaid
+        : addressDelivery.status === 'other_paid'
           ? DEFAULT_PAID_DELIVERY_CHARGE
           : manualZone
             ? manualZone.deliveryType === 'free'
@@ -924,6 +934,19 @@ export function WhatsAppDispatchModal({
                       alignTop: false,
                     },
                     {
+                      label: 'Delivery Charge',
+                      value:
+                        confirmedReceipt.deliveryChargeLabel === 'Free'
+                          ? 'FREE'
+                          : confirmedReceipt.deliveryChargeLabel,
+                      valueClass:
+                        confirmedReceipt.deliveryChargeLabel === 'Free'
+                          ? 'font-bold text-[#006d2f]'
+                          : 'font-semibold text-[#b45309] tabular-nums',
+                      rowClass: '',
+                      alignTop: false,
+                    },
+                    {
                       label: 'Total Payable',
                       value: confirmedReceipt.totalLabel,
                       valueClass: 'font-display font-extrabold text-sm text-[#006d2f] tabular-nums',
@@ -1075,17 +1098,6 @@ export function WhatsAppDispatchModal({
                     placeholder="Village / area, police station, district, PIN"
                     className="w-full px-3 py-2 rounded-lg bg-white border border-[#d8d1c5] text-xs text-[#191c1e] placeholder:text-[#94a3b8] focus:outline-none focus:border-[#c5962c] resize-none"
                   />
-                  {addressDelivery.status === 'free_match' && (
-                    <p className="text-[11px] font-semibold text-[#006d2f]">
-                      Eligible for FREE delivery.
-                    </p>
-                  )}
-                  {(addressDelivery.status === 'other_paid' ||
-                    addressDelivery.status === 'paid_match') && (
-                    <p className="text-[11px] font-semibold text-[#b45309]">
-                      Outside free delivery area — {formatINR(deliveryCharge)} ({deliveryCharge} Taka) delivery charge applied automatically.
-                    </p>
-                  )}
                 </div>
 
                 {/* Delivery Area Dropdown + Quantity */}
@@ -1121,9 +1133,6 @@ export function WhatsAppDispatchModal({
                             </option>
                           );
                         })}
-                        <option value={AUTO_OTHER_ZONE_ID}>
-                          Other Area — Outside Free Delivery ({formatINR(DEFAULT_PAID_DELIVERY_CHARGE)})
-                        </option>
                       </select>
                     </div>
                   )}
